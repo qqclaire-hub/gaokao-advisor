@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高考择校参考系统 - 广东省真实数据版</title>
+    <link href="style.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">🎓 高考择校参考系统 <small style="color:#94a3b8;font-weight:normal">（广东真实数据版）</small></div>
+        <div class="nav-links">
+            <a onclick="showPage('page-index')">首页</a>
+        </div>
+    </nav>
+
+    <!-- ===== 首页 ===== -->
+    <div id="page-index" class="page active">
+        <main class="container">
+            <div class="hero">
+                <h2>输入考生信息，获取「冲·稳·保」梯度推荐</h2>
+                <p>系统基于广东省教育考试院2022-2024年真实投档数据，覆盖1017所全国院校、8400+专业组，支持普通类和艺体类</p>
+            </div>
+
+            <div class="form-card">
+                <div class="form-section">
+                    <h3>📋 基本信息</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>高考省份</label>
+                            <select id="province"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>科类</label>
+                            <select id="category">
+                                <option value="physics" selected>普通类(物理)</option>
+                                <option value="history">普通类(历史)</option>
+                                <option value="sports">体育类</option>
+                                <option value="design">美术与设计类</option>
+                                <option value="music">音乐类</option>
+                                <option value="dance">舞蹈类</option>
+                                <option value="calligraphy">书法类</option>
+                                <option value="broadcast">播音与主持类</option>
+                                <option value="directing">表(导)演类</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>高考总分</label>
+                            <input type="number" id="total_score" min="200" max="750" value="615">
+                        </div>
+                        <div class="form-group">
+                            <label>省内排位 <small style="color:#94a3b8;font-weight:normal">（选填，不填则自动估算）</small></label>
+                            <input type="number" id="province_rank" min="1" placeholder="不填则根据分数自动估算">
+                            <small id="rank-hint" class="hint"></small>
+                        </div>
+                    </div>
+                    <div class="mode-hint" id="mode-hint" style="display:none">
+                        <span class="hint-icon">💡</span>
+                        <span id="mode-hint-text"></span>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>💡 院校/专业方向偏好 <small>（可选，用逗号分隔多个关键词）</small></h3>
+                    <div class="form-group full-width">
+                        <input type="text" id="interest" placeholder="如：师范,医学,计算机,财经（匹配院校名称）">
+                        <div class="quick-tags">
+                            <span class="tag" onclick="addTag('师范')">师范</span>
+                            <span class="tag" onclick="addTag('医学')">医学</span>
+                            <span class="tag" onclick="addTag('财经')">财经</span>
+                            <span class="tag" onclick="addTag('理工')">理工</span>
+                            <span class="tag" onclick="addTag('工业')">工业</span>
+                            <span class="tag" onclick="addTag('农业')">农业</span>
+                            <span class="tag" onclick="addTag('中医药')">中医药</span>
+                            <span class="tag" onclick="addTag('政法')">政法</span>
+                            <span class="tag" onclick="addTag('外语')">外语</span>
+                            <span class="tag" onclick="addTag('艺术')">艺术</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>🏙️ 希望就读城市 <small>（可选，用逗号分隔多个城市）</small></h3>
+                    <div class="form-group full-width">
+                        <input type="text" id="preferred_cities" placeholder="如：广州,深圳,北京（匹配院校名称中的城市）">
+                        <div class="quick-tags">
+                            <span class="tag" onclick="addCity('广州')">广州</span>
+                            <span class="tag" onclick="addCity('深圳')">深圳</span>
+                            <span class="tag" onclick="addCity('北京')">北京</span>
+                            <span class="tag" onclick="addCity('上海')">上海</span>
+                            <span class="tag" onclick="addCity('杭州')">杭州</span>
+                            <span class="tag" onclick="addCity('成都')">成都</span>
+                            <span class="tag" onclick="addCity('武汉')">武汉</span>
+                            <span class="tag" onclick="addCity('南京')">南京</span>
+                            <span class="tag" onclick="addCity('长沙')">长沙</span>
+                            <span class="tag" onclick="addCity('重庆')">重庆</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>👥 查看视角</h3>
+                    <div class="view-toggle">
+                        <label class="toggle-option"><input type="radio" name="view_role" value="both" checked><span>双视角对比</span></label>
+                        <label class="toggle-option"><input type="radio" name="view_role" value="student"><span>仅学生视角</span></label>
+                        <label class="toggle-option"><input type="radio" name="view_role" value="parent"><span>仅家长视角</span></label>
+                    </div>
+                </div>
+
+                <button type="button" class="btn-primary" onclick="doRecommend()">🔍 生成择校推荐</button>
+            </div>
+
+            <div class="tips-card">
+                <h4>📌 使用提示</h4>
+                <ul>
+                    <li><strong>数据来源</strong> — 广东省教育考试院2022-2024年本科投档情况，覆盖全国1017所在粤招生院校</li>
+                    <li><strong>排位选填</strong> — 高考未出分/不确定排位可只填分数，系统自动估算排位并启用「线差法」辅助推荐</li>
+                    <li>填入准确排位后结果更精准 — 出分后建议回来补填排位重新查询</li>
+                    <li>建议「冲:稳:保」比例约为 3:5:2</li>
+                    <li><strong>科类选择</strong> — 除普通类(物理/历史)外，还支持体育、美术、音乐等艺体类查询</li>
+                    <li>⚠️ 数据经程序从官方PDF提取，可能存在OCR误差，实际报考请以考试院公布数据为准</li>
+                </ul>
+            </div>
+        </main>
+    </div>
+
+    <!-- ===== 推荐结果页 ===== -->
+    <div id="page-results" class="page">
+        <main class="container" id="results-body"></main>
+    </div>
+
+    <!-- ===== 详情页 ===== -->
+    <div id="page-detail" class="page">
+        <main class="container" id="detail-body"></main>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
